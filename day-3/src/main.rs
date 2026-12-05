@@ -7,7 +7,11 @@ fn main() {
 
     let squares = calculate_squares(&forest);
 
+    let rotated_squares = calculate_rotated_squares(&forest);
+
     println!("found {squares} squares");
+    println!("found {rotated_squares} rotated");
+    println!("total squares: {}", squares + rotated_squares);
 }
 
 fn parse_forest(forest: &str) -> Vec<Vec<char>> {
@@ -31,11 +35,11 @@ fn calculate_squares(forest: &Vec<Vec<char>>) -> u32 {
 
     let tree_mark = '#';
 
-    let mut distance: usize;
-    let mut start_point = usize::MAX;
-    let mut end_point = usize::MAX;
-
     for (i, row) in forest.iter().enumerate() {
+        let mut distance: usize;
+        let mut start_point = usize::MAX;
+        let mut end_point = usize::MAX;
+
         let tree_quantity = row.iter().filter(|&c| *c == tree_mark).count();
 
         let mut trees_checked: Vec<usize> = Vec::with_capacity(tree_quantity);
@@ -79,6 +83,56 @@ fn calculate_squares(forest: &Vec<Vec<char>>) -> u32 {
     }
 
     result
+}
+
+// Part 2
+
+fn calculate_rotated_squares(forest: &Vec<Vec<char>>) -> u32 {
+    let mut squares = 0;
+
+    let tree_mark = '#';
+
+    for (i, row) in forest.iter().enumerate() {
+        for (j, cell) in row.iter().enumerate() {
+            if *cell != tree_mark {
+                continue;
+            }
+
+            for (k, next_row) in forest.iter().enumerate() {
+                if k <= i {
+                    continue;
+                }
+
+                for (m, next_col) in next_row.iter().enumerate() {
+                    if m <= j {
+                        continue;
+                    }
+
+                    if *next_col != tree_mark {
+                        continue;
+                    }
+
+                    let offset_x = k - i;
+                    let offset_y = m - j;
+
+                    if (i + offset_y) >= forest.len()
+                        || offset_x > j
+                        || (k + offset_y) >= forest.len()
+                    {
+                        continue;
+                    }
+
+                    if forest[i + offset_y][j - offset_x] == tree_mark
+                        && forest[k + offset_y][m - offset_x] == tree_mark
+                    {
+                        squares += 1;
+                    }
+                }
+            }
+        }
+    }
+
+    squares
 }
 
 #[cfg(test)]
@@ -234,5 +288,123 @@ mod tests {
         let squares = calculate_squares(&forest);
 
         assert_eq!(30, squares);
+    }
+
+    // Part 2
+
+    #[test]
+    fn rotated_one_square_test_0() {
+        let forest = ".#...
+....#
+.....
+#....
+...#.";
+
+        let forest = parse_forest(forest);
+
+        let squares = calculate_rotated_squares(&forest);
+
+        assert_eq!(1, squares);
+    }
+
+    #[test]
+    fn rotated_one_square_test_1() {
+        let forest = "..#..
+.....
+#...#
+.....
+..#..";
+
+        let forest = parse_forest(forest);
+
+        let squares = calculate_rotated_squares(&forest);
+
+        assert_eq!(1, squares);
+    }
+
+    #[test]
+    fn rotated_one_square_test_2() {
+        let forest = "....#..
+.......
+#......
+.......
+......#
+.......
+..#....";
+
+        let forest = parse_forest(forest);
+
+        let squares = calculate_rotated_squares(&forest);
+
+        assert_eq!(1, squares);
+    }
+
+    #[test]
+    fn rotated_six_squares_adding_normals() {
+        let forest = "#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#";
+
+        let forest = parse_forest(forest);
+
+        let squares = calculate_squares(&forest);
+        let rotated_squares = calculate_rotated_squares(&forest);
+
+        assert_eq!(6, squares + rotated_squares);
+    }
+
+    #[test]
+    fn rotated_six_squares() {
+        let forest = "..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..";
+
+        let forest = parse_forest(forest);
+
+        let squares = calculate_rotated_squares(&forest);
+
+        assert_eq!(6, squares);
+    }
+
+    #[test]
+    fn five_squares() {
+        let forest = "#.###
+.##.#
+##.##
+.#.#.
+.##.#";
+
+        let forest = parse_forest(forest);
+
+        let squares = calculate_squares(&forest);
+        let rotate_squares = calculate_rotated_squares(&forest);
+
+        assert_eq!(5, squares + rotate_squares);
+    }
+
+    #[test]
+    fn heckton_squares_196() {
+        let forest = "#######
+#######
+#######
+#######
+#######
+#######
+#######";
+
+        let forest = parse_forest(forest);
+
+        let squares = calculate_squares(&forest);
+        let rotated_squares = calculate_rotated_squares(&forest);
+
+        assert_eq!(196, squares + rotated_squares);
     }
 }
