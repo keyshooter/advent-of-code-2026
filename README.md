@@ -4,3 +4,6 @@ These are my solutions for AoC 2026, I decided to stop after Day 6 part 2 becaus
 
 
 I felt I the right call when I saw day 7 which is just implementing really complex algorithms to extract context, I would rather invest my time on doing my own projects than this.
+
+
+I started by using Rust because I want to get good at the language, but on day 3 I decided to use Python because string manupulation there is easier.
